@@ -1,0 +1,62 @@
+# Python Bytecode and Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+results/
+
+# Datasets (Downloaded on demand via data/download_data.py)
+data/w8a*
+data/rcv1*
+data/a9a*
+data/*.bz2
+data/*.tar.gz
+data/*.zip
+!data/download_data.py
+!data/.gitkeep
+
+# IDEs & Text Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# Matplotlib & Temporary Caches
+.matplotlib/
+/tmp/
+
