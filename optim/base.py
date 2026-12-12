@@ -11,7 +11,9 @@ class Optimizer(ABC):
 
     def __init__(self, lr: float = 1e-3, **kwargs):
         self.lr = float(lr)
-        self.kwargs = kwargs
+        # Recorded for experiment logging (used by experiments/runner.py).
+        self.hparams = {"lr": self.lr, **kwargs}
+        self._step_count = 0
 
     @abstractmethod
     def step(self, x: np.ndarray, grad: np.ndarray) -> np.ndarray:
@@ -21,21 +23,21 @@ class Optimizer(ABC):
         """
         pass
 
-    @abstractmethod
     def reset(self):
         """
         Reset internal state (momentum, second moments, step counters, etc.).
-        Must be called between different runs.
+        Must be called between different runs. Subclasses overriding this
+        should call super().reset() to also reset the step counter.
         """
-        pass
+        self._step_count = 0
 
     @property
-    @abstractmethod
     def state(self) -> dict:
         """
         Dictionary of current internal state, used for logging and debugging.
+        Subclasses should override to expose their full internal state.
         """
-        pass
+        return {"step": self._step_count}
 
 
 def run(problem, opt: Optimizer, x0: np.ndarray, n_steps: int, tol: float = 1e-8,

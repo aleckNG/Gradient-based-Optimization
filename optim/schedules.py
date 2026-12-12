@@ -7,6 +7,10 @@ class LRScheduler(ABC):
         """Calculate learning rate at 1-based step."""
         pass
 
+    def __call__(self, step: int) -> float:
+        """Allow scheduler instances to be used as schedule callables (e.g. for SGD)."""
+        return self.get_lr(step)
+
 
 class ConstantLR(LRScheduler):
     def __init__(self, lr: float):
@@ -58,4 +62,22 @@ class StronglyConvexDecayLR(LRScheduler):
     def get_lr(self, step: int) -> float:
         k = max(1, step)
         return self.c / (self.mu * (k + self.gamma))
+
+
+# ---------------------------------------------------------------------------
+# Function-style schedulers (lightweight, compatible with SGD(schedule=...))
+# ---------------------------------------------------------------------------
+
+def constant_lr(base_lr: float):
+    return lambda k: base_lr
+
+
+def strong_convex_sgd_lr(mu: float, c: float = 1.0):
+    """eta_k = c / (mu * k) for O(1/k) convergence on mu-strongly convex problems."""
+    return lambda k: c / (mu * max(1, k))
+
+
+def convex_sgd_lr(base_lr: float):
+    """eta_k = base_lr / sqrt(k) for O(1/sqrt(k)) convergence on general convex problems."""
+    return lambda k: base_lr / (max(1, k) ** 0.5)
 

@@ -151,7 +151,10 @@ class LogisticRegressionProblem:
 
         return float(norm)
 
-    def loss(self, w: np.ndarray, batch_indices: np.ndarray = None) -> float:
+    def loss(self, w: np.ndarray, batch_indices: np.ndarray = None, idx: np.ndarray = None) -> float:
+        # `idx` is a short alias for `batch_indices` (used by some experiment scripts)
+        if batch_indices is None:
+            batch_indices = idx
         """
         Tính giá trị hàm mất mát f(w).
 
@@ -195,7 +198,10 @@ class LogisticRegressionProblem:
 
         return float(data_loss + reg_loss)
 
-    def grad(self, w: np.ndarray, batch_indices: np.ndarray = None) -> np.ndarray:
+    def grad(self, w: np.ndarray, batch_indices: np.ndarray = None, idx: np.ndarray = None) -> np.ndarray:
+        # `idx` is a short alias for `batch_indices` (used by some experiment scripts)
+        if batch_indices is None:
+            batch_indices = idx
         """
         Tính gradient chính xác nabla f(w).
 

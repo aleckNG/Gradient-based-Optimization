@@ -17,6 +17,7 @@ class AdaGrad(Optimizer):
         self.last_effective_lr = None
 
     def reset(self):
+        super().reset()
         self.s = None
         self.t = 0
         self.last_effective_lr = None
@@ -63,6 +64,7 @@ class RMSProp(Optimizer):
         self.last_effective_lr = None
 
     def reset(self):
+        super().reset()
         self.v = None
         self.t = 0
         self.last_effective_lr = None
@@ -111,6 +113,7 @@ class Adam(Optimizer):
         self.t = 0
 
     def reset(self):
+        super().reset()
         self.m = None
         self.v = None
         self.t = 0
@@ -172,6 +175,7 @@ class AMSGrad(Optimizer):
         self.t = 0
 
     def reset(self):
+        super().reset()
         self.m = None
         self.v = None
         self.v_hat_max = None
@@ -235,6 +239,7 @@ class AdamW(Optimizer):
         self.t = 0
 
     def reset(self):
+        super().reset()
         self.m = None
         self.v = None
         self.t = 0
