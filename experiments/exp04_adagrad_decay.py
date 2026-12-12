@@ -105,9 +105,9 @@ def run_experiment_4(n_steps=400, lr=0.05, reg_lambda=1e-3, seed=42):
     # Subplot 1: Effective Learning Rate
     ax1.plot(steps, ada_eff_lr_mean, label=r"AdaGrad (mean $\eta_{eff}$)", color="crimson", linewidth=2)
     ax1.plot(steps, rms_eff_lr_mean, label=r"RMSProp (mean $\eta_{eff}$)", color="navy", linewidth=2)
-    ax1.set_xlabel(r"Số bước lặp $k$", fontsize=12)
-    ax1.set_ylabel(r"Bước học hiệu dụng $\eta_{eff} = \eta / (\sqrt{v_k} + \epsilon)$", fontsize=12)
-    ax1.set_title("Sự suy giảm bước học hiệu dụng: AdaGrad vs RMSProp", fontsize=13)
+    ax1.set_xlabel(r"Iteration $k$", fontsize=12)
+    ax1.set_ylabel(r"Effective Learning Rate $\eta_{eff} = \eta / (\sqrt{v_k} + \epsilon)$", fontsize=12)
+    ax1.set_title("Effective Learning Rate Decay: AdaGrad vs RMSProp", fontsize=13)
     ax1.grid(True, linestyle="--", alpha=0.6)
     ax1.legend(fontsize=11)
 
@@ -118,9 +118,9 @@ def run_experiment_4(n_steps=400, lr=0.05, reg_lambda=1e-3, seed=42):
     steps_loss = np.arange(0, n_steps + 1)
     ax2.semilogy(steps_loss, ada_gap, label="AdaGrad", color="crimson", linewidth=2)
     ax2.semilogy(steps_loss, rms_gap, label="RMSProp", color="navy", linewidth=2)
-    ax2.set_xlabel("Số bước lặp $k$", fontsize=12)
-    ax2.set_ylabel("Sai số mục tiêu $f(x_k) - f^*$ (log scale)", fontsize=12)
-    ax2.set_title("Đường cong hội tụ tới nghiệm tối ưu $f^*$", fontsize=13)
+    ax2.set_xlabel(r"Iteration $k$", fontsize=12)
+    ax2.set_ylabel(r"Sub-optimality Gap $f(x_k) - f^*$ (log scale)", fontsize=12)
+    ax2.set_title(r"Convergence to Optimal Value $f^*$", fontsize=13)
     ax2.grid(True, linestyle="--", alpha=0.6)
     ax2.legend(fontsize=11)
 

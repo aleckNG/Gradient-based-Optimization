@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from optim.adaptive import AdaGrad, RMSProp, Adam
+from optim.first_order import GradientDescent, Momentum, Nesterov
 from problems.logistic import LogisticRegressionProblem
 from data.download_data import load_dataset
 from utils.logger import save_run_json
@@ -47,17 +48,61 @@ def run_experiment_6(n_steps=200, batch_size=128, n_seeds=5):
     print(f"Lưới 13 bước học: {[f'{lr:.1e}' for lr in lr_grid]}")
 
     optimizers_to_tune = {
-        "SGD": lambda lr: SGD(lr=lr),
-        "AdaGrad": lambda lr: AdaGrad(lr=lr, eps=1e-10),
-        "RMSProp": lambda lr: RMSProp(lr=lr, rho=0.9, eps=1e-8),
-        "Adam": lambda lr: Adam(lr=lr, beta1=0.9, beta2=0.999, eps=1e-8)
+        "GD": {
+            "factory": lambda lr: GradientDescent(lr=lr),
+            "full_batch": True,
+            "part": "Đ",
+            "hparams": {"full_batch": True},
+        },
+        "SGD": {
+            "factory": lambda lr: SGD(lr=lr),
+            "full_batch": False,
+            "part": "N",
+            "hparams": {},
+        },
+        "Momentum": {
+            "factory": lambda lr: Momentum(lr=lr, beta=0.9),
+            "full_batch": False,
+            "part": "Đ",
+            "hparams": {"beta": 0.9},
+        },
+        "Nesterov": {
+            "factory": lambda lr: Nesterov(lr=lr, beta=0.9),
+            "full_batch": False,
+            "part": "Đ",
+            "hparams": {"beta": 0.9},
+        },
+        "AdaGrad": {
+            "factory": lambda lr: AdaGrad(lr=lr, eps=1e-10),
+            "full_batch": False,
+            "part": "N",
+            "hparams": {},
+        },
+        "RMSProp": {
+            "factory": lambda lr: RMSProp(lr=lr, rho=0.9, eps=1e-8),
+            "full_batch": False,
+            "part": "N",
+            "hparams": {},
+        },
+        "Adam": {
+            "factory": lambda lr: Adam(lr=lr, beta1=0.9, beta2=0.999, eps=1e-8),
+            "full_batch": False,
+            "part": "N",
+            "hparams": {},
+        },
     }
 
     results_summary = {opt_name: {"lrs": lr_grid, "medians": [], "mins": [], "maxs": []} for opt_name in optimizers_to_tune}
 
     seeds = list(range(n_seeds))
 
-    for opt_name, opt_fn in optimizers_to_tune.items():
+    for opt_name, cfg in optimizers_to_tune.items():
+        opt_fn = cfg["factory"]
+        is_full_batch = cfg["full_batch"]
+        part = cfg["part"]
+        extra_hparams = cfg["hparams"]
+        effective_batch_size = n_samples if is_full_batch else batch_size
+
         print(f"\n---> Đang dò bước học cho: {opt_name}")
         for lr in lr_grid:
             final_losses = []
@@ -70,9 +115,12 @@ def run_experiment_6(n_steps=200, batch_size=128, n_seeds=5):
                 loss_hist = [problem.loss(x)]
 
                 for step in range(1, n_steps + 1):
-                    # Minibatch sampling
-                    batch_idx = rng.integers(0, n_samples, size=batch_size)
-                    g = problem.grad(x, batch_indices=batch_idx)
+                    if is_full_batch:
+                        g = problem.grad(x, batch_indices=None)
+                    else:
+                        # Minibatch sampling
+                        batch_idx = rng.integers(0, n_samples, size=batch_size)
+                        g = problem.grad(x, batch_indices=batch_idx)
                     x = opt.step(x, g)
                     # Monitor loss periodically or at the end
                     if step == n_steps:
@@ -86,8 +134,8 @@ def run_experiment_6(n_steps=200, batch_size=128, n_seeds=5):
                 # Save raw JSON run
                 save_run_json(
                     optimizer_name=opt_name,
-                    part="N",
-                    hparams={"lr": float(lr), "batch_size": batch_size},
+                    part=part,
+                    hparams={"lr": float(lr), "batch_size": effective_batch_size, **extra_hparams},
                     problem_name="logistic_exp06_tuning",
                     seed=seed,
                     n_steps=n_steps,
@@ -108,16 +156,31 @@ def run_experiment_6(n_steps=200, batch_size=128, n_seeds=5):
     plt.figure(figsize=(10, 6))
 
     colors = {
+        "GD": "black",
         "SGD": "gray",
+        "Momentum": "darkorange",
+        "Nesterov": "purple",
         "AdaGrad": "crimson",
         "RMSProp": "navy",
         "Adam": "forestgreen"
     }
     styles = {
+        "GD": "-",
         "SGD": "--",
+        "Momentum": "--",
+        "Nesterov": "-.",
         "AdaGrad": "-.",
         "RMSProp": ":",
         "Adam": "-"
+    }
+    markers = {
+        "GD": "s",
+        "SGD": "o",
+        "Momentum": "^",
+        "Nesterov": "v",
+        "AdaGrad": "o",
+        "RMSProp": "o",
+        "Adam": "o"
     }
 
     for opt_name, data in results_summary.items():
@@ -127,13 +190,21 @@ def run_experiment_6(n_steps=200, batch_size=128, n_seeds=5):
         maxs = np.array(data["maxs"])
         c = colors[opt_name]
 
-        plt.plot(lrs, medians, label=opt_name, color=c, linestyle=styles[opt_name], linewidth=2.5, marker="o")
+        plt.plot(
+            lrs,
+            medians,
+            label=opt_name,
+            color=c,
+            linestyle=styles[opt_name],
+            linewidth=2.5,
+            marker=markers[opt_name],
+        )
         plt.fill_between(lrs, mins, maxs, color=c, alpha=0.15)
 
     plt.xscale("log")
-    plt.xlabel("Bước học $\eta$ (log scale)", fontsize=13)
-    plt.ylabel("Giá trị hàm mất mát sau $N$ bước $f(x_N)$", fontsize=13)
-    plt.title("Đồ thị độ nhạy bước học (Learning Rate Sensitivity Curve)", fontsize=14)
+    plt.xlabel(r"Learning Rate $\eta$ (log scale)", fontsize=13)
+    plt.ylabel(r"Final Loss after $N$ Steps $f(x_N)$", fontsize=13)
+    plt.title("Learning Rate Sensitivity Curve", fontsize=14)
     plt.grid(True, which="both", linestyle="--", alpha=0.5)
     plt.ylim(0.2, 2.5)
     plt.legend(fontsize=12)
