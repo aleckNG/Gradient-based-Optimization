@@ -22,19 +22,80 @@ This repository provides a modular, dependency-light optimization framework buil
 
 ## Mathematical Formulation
 
-Given objective $f(x)$ with gradient $g_{t} = \nabla f(x_{t-1})$, step index $t \ge 1$, and learning rate $\eta$:
+Given objective $f(x)$ with gradient $g_t = \nabla f(x_{t-1})$, step index $t \ge 1$, and learning rate $\eta$:
 
-| Optimizer | Update Rule | Implementation Notes |
+| Optimizer | Key Hyperparameters | Implementation Notes |
 | :--- | :--- | :--- |
-| **GD / SGD** | $x\sb{t} = x\sb{t-1} - \eta g\sb{t}$ | Stateless full-batch or mini-batch update |
-| **Momentum** | $v\sb{t} = \beta v\sb{t-1} + g\sb{t}$ <br> $x\sb{t} = x\sb{t-1} - \eta v\sb{t}$ | Heavy-ball velocity buffer ($\beta = 0.9$) |
-| **Nesterov (NAG)** | $v\sb{t} = \beta v\sb{t-1} + g\sb{t}$ <br> $x\sb{t} = x\sb{t-1} - \eta (g\sb{t} + \beta v\sb{t})$ | Lookahead momentum formulation |
-| **AdaGrad** | $s\sb{t} = s\sb{t-1} + g\sb{t} \odot g\sb{t}$ <br> $x\sb{t} = x\sb{t-1} - \frac{\eta}{\sqrt{s\sb{t}} + \varepsilon} \odot g\sb{t}$ | Hadamard square `g ** 2`; $\varepsilon = 10^{-10}$ strictly outside $\sqrt{\cdot}$ |
-| **RMSProp** | $v\sb{t} = \rho v\sb{t-1} + (1 - \rho)(g\sb{t} \odot g\sb{t})$ <br> $x\sb{t} = x\sb{t-1} - \frac{\eta}{\sqrt{v\sb{t}} + \varepsilon} \odot g\sb{t}$ | Exponential moving average ($\rho = 0.9$, $\varepsilon = 10^{-8}$) |
-| **Adam** | $m\sb{t} = \beta\sb{1} m\sb{t-1} + (1 - \beta\sb{1}) g\sb{t}$ <br> $v\sb{t} = \beta\sb{2} v\sb{t-1} + (1 - \beta\sb{2})(g\sb{t} \odot g\sb{t})$ <br> $\hat{m}\sb{t} = \frac{m\sb{t}}{1 - \beta\sb{1}^{t}}, \quad \hat{v}\sb{t} = \frac{v\sb{t}}{1 - \beta\sb{2}^{t}}$ <br> $x\sb{t} = x\sb{t-1} - \frac{\eta}{\sqrt{\hat{v}\sb{t}} + \varepsilon} \odot \hat{m}\sb{t}$ | Bias-corrected 1st & 2nd moments ($\beta\sb{1} = 0.9, \beta\sb{2} = 0.999$) |
-| **AMSGrad** | $\hat{v}\sb{t}^{\max} = \max(\hat{v}\sb{t-1}^{\max}, v\sb{t})$ <br> $x\sb{t} = x\sb{t-1} - \frac{\eta}{\sqrt{\hat{v}\sb{t}^{\max}} + \varepsilon} \odot \hat{m}\sb{t}$ | Non-decreasing second-moment denominator |
-| **AdamW** | $x\sb{t} = (1 - \eta \lambda\sb{\text{wd}}) x\sb{t-1} - \frac{\eta}{\sqrt{\hat{v}\sb{t}} + \varepsilon} \odot \hat{m}\sb{t}$ | Decoupled weight decay applied prior to adaptive step |
+| **GD / SGD** | $\eta$ | Stateless full-batch or mini-batch update |
+| **Momentum** | $\eta, \; \beta = 0.9$ | Heavy-ball velocity buffer |
+| **Nesterov (NAG)** | $\eta, \; \beta = 0.9$ | Lookahead momentum formulation |
+| **AdaGrad** | $\eta, \; \varepsilon = 10^{-10}$ | Hadamard square `g ** 2`; $\varepsilon$ strictly outside $\sqrt{\cdot}$ |
+| **RMSProp** | $\eta, \; \rho = 0.9, \; \varepsilon = 10^{-8}$ | Exponential moving average of squared gradients |
+| **Adam** | $\eta, \; \beta_1 = 0.9, \; \beta_2 = 0.999, \; \varepsilon = 10^{-8}$ | Bias-corrected 1st & 2nd moments |
+| **AMSGrad** | $\eta, \; \beta_1 = 0.9, \; \beta_2 = 0.999, \; \varepsilon = 10^{-8}$ | Non-decreasing second-moment denominator |
+| **AdamW** | $\eta, \; \lambda_{\text{wd}}, \; \beta_1 = 0.9, \; \beta_2 = 0.999$ | Decoupled weight decay applied prior to adaptive step |
 
+### Update Rules
+
+- **GD / SGD**
+$$
+x_t = x_{t-1} - \eta g_t
+$$
+
+- **Momentum**
+$$
+\begin{aligned}
+v_t &= \beta v_{t-1} + g_t \\
+x_t &= x_{t-1} - \eta v_t
+\end{aligned}
+$$
+
+- **Nesterov (NAG)**
+$$
+\begin{aligned}
+v_t &= \beta v_{t-1} + g_t \\
+x_t &= x_{t-1} - \eta (g_t + \beta v_t)
+\end{aligned}
+$$
+
+- **AdaGrad**
+$$
+\begin{aligned}
+s_t &= s_{t-1} + g_t \odot g_t \\
+x_t &= x_{t-1} - \frac{\eta}{\sqrt{s_t} + \varepsilon} \odot g_t
+\end{aligned}
+$$
+
+- **RMSProp**
+$$
+\begin{aligned}
+v_t &= \rho v_{t-1} + (1 - \rho)(g_t \odot g_t) \\
+x_t &= x_{t-1} - \frac{\eta}{\sqrt{v_t} + \varepsilon} \odot g_t
+\end{aligned}
+$$
+
+- **Adam**
+$$
+\begin{aligned}
+m_t &= \beta_1 m_{t-1} + (1 - \beta_1) g_t \\
+v_t &= \beta_2 v_{t-1} + (1 - \beta_2)(g_t \odot g_t) \\
+\hat{m}_t &= \frac{m_t}{1 - \beta_1^t}, \qquad \hat{v}_t = \frac{v_t}{1 - \beta_2^t} \\
+x_t &= x_{t-1} - \frac{\eta}{\sqrt{\hat{v}_t} + \varepsilon} \odot \hat{m}_t
+\end{aligned}
+$$
+
+- **AMSGrad**
+$$
+\begin{aligned}
+\hat{v}_t^{\max} &= \max(\hat{v}_{t-1}^{\max}, v_t) \\
+x_t &= x_{t-1} - \frac{\eta}{\sqrt{\hat{v}_t^{\max}} + \varepsilon} \odot \hat{m}_t
+\end{aligned}
+$$
+
+- **AdamW**
+$$
+x_t = (1 - \eta \lambda_{\text{wd}}) x_{t-1} - \frac{\eta}{\sqrt{\hat{v}_t} + \varepsilon} \odot \hat{m}_t
+$$
 ---
 
 ## Repository Structure
