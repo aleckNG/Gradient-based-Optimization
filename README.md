@@ -26,14 +26,14 @@ Given objective $f(x)$ with gradient $g_{t} = \nabla f(x_{t-1})$, step index $t 
 
 | Optimizer | Update Rule | Implementation Notes |
 | :--- | :--- | :--- |
-| **GD / SGD** | $x_{t} = x_{t-1} - \eta g_{t}$ | Stateless full-batch or mini-batch update |
-| **Momentum** | $\begin{aligned} v_{t} &= \beta v_{t-1} + g_{t} \\ x_{t} &= x_{t-1} - \eta v_{t} \end{aligned}$ | Heavy-ball velocity buffer ($\beta = 0.9$) |
-| **Nesterov (NAG)** | $\begin{aligned} v_{t} &= \beta v_{t-1} + g_{t} \\ x_{t} &= x_{t-1} - \eta (g_{t} + \beta v_{t}) \end{aligned}$ | Lookahead momentum formulation |
-| **AdaGrad** | $\begin{aligned} s_{t} &= s_{t-1} + g_{t} \odot g_{t} \\ x_{t} &= x_{t-1} - \frac{\eta}{\sqrt{s_{t}} + \varepsilon} \odot g_{t} \end{aligned}$ | Hadamard square `g ** 2`; $\varepsilon = 10^{-10}$ strictly outside $\sqrt{\cdot}$ |
-| **RMSProp** | $\begin{aligned} v_{t} &= \rho v_{t-1} + (1 - \rho)(g_{t} \odot g_{t}) \\ x_{t} &= x_{t-1} - \frac{\eta}{\sqrt{v_{t}} + \varepsilon} \odot g_{t} \end{aligned}$ | Exponential moving average ($\rho = 0.9$, $\varepsilon = 10^{-8}$) |
-| **Adam** | $\begin{aligned} m_{t} &= \beta_{1} m_{t-1} + (1 - \beta_{1}) g_{t} \\ v_{t} &= \beta_{2} v_{t-1} + (1 - \beta_{2})(g_{t} \odot g_{t}) \\ \hat{m}_{t} &= \frac{m_{t}}{1 - \beta_{1}^{t}}, \quad \hat{v}_{t} = \frac{v_{t}}{1 - \beta_{2}^{t}} \\ x_{t} &= x_{t-1} - \frac{\eta}{\sqrt{\hat{v}_{t}} + \varepsilon} \odot \hat{m}_{t} \end{aligned}$ | Bias-corrected 1st & 2nd moments ($\beta_{1} = 0.9, \beta_{2} = 0.999$) |
-| **AMSGrad** | $\begin{aligned} \hat{v}_{t}^{\max} &= \max(\hat{v}_{t-1}^{\max}, v_{t}) \\ x_{t} &= x_{t-1} - \frac{\eta}{\sqrt{\hat{v}_{t}^{\max}} + \varepsilon} \odot \hat{m}_{t} \end{aligned}$ | Non-decreasing second-moment denominator |
-| **AdamW** | $x_{t} = (1 - \eta \lambda_{\text{wd}}) x_{t-1} - \frac{\eta}{\sqrt{\hat{v}_{t}} + \varepsilon} \odot \hat{m}_{t}$ | Decoupled weight decay applied prior to adaptive step |
+| **GD / SGD** | $x\sb{t} = x\sb{t-1} - \eta g\sb{t}$ | Stateless full-batch or mini-batch update |
+| **Momentum** | $v\sb{t} = \beta v\sb{t-1} + g\sb{t}$ <br> $x\sb{t} = x\sb{t-1} - \eta v\sb{t}$ | Heavy-ball velocity buffer ($\beta = 0.9$) |
+| **Nesterov (NAG)** | $v\sb{t} = \beta v\sb{t-1} + g\sb{t}$ <br> $x\sb{t} = x\sb{t-1} - \eta (g\sb{t} + \beta v\sb{t})$ | Lookahead momentum formulation |
+| **AdaGrad** | $s\sb{t} = s\sb{t-1} + g\sb{t} \odot g\sb{t}$ <br> $x\sb{t} = x\sb{t-1} - \frac{\eta}{\sqrt{s\sb{t}} + \varepsilon} \odot g\sb{t}$ | Hadamard square `g ** 2`; $\varepsilon = 10^{-10}$ strictly outside $\sqrt{\cdot}$ |
+| **RMSProp** | $v\sb{t} = \rho v\sb{t-1} + (1 - \rho)(g\sb{t} \odot g\sb{t})$ <br> $x\sb{t} = x\sb{t-1} - \frac{\eta}{\sqrt{v\sb{t}} + \varepsilon} \odot g\sb{t}$ | Exponential moving average ($\rho = 0.9$, $\varepsilon = 10^{-8}$) |
+| **Adam** | $m\sb{t} = \beta\sb{1} m\sb{t-1} + (1 - \beta\sb{1}) g\sb{t}$ <br> $v\sb{t} = \beta\sb{2} v\sb{t-1} + (1 - \beta\sb{2})(g\sb{t} \odot g\sb{t})$ <br> $\hat{m}\sb{t} = \frac{m\sb{t}}{1 - \beta\sb{1}^{t}}, \quad \hat{v}\sb{t} = \frac{v\sb{t}}{1 - \beta\sb{2}^{t}}$ <br> $x\sb{t} = x\sb{t-1} - \frac{\eta}{\sqrt{\hat{v}\sb{t}} + \varepsilon} \odot \hat{m}\sb{t}$ | Bias-corrected 1st & 2nd moments ($\beta\sb{1} = 0.9, \beta\sb{2} = 0.999$) |
+| **AMSGrad** | $\hat{v}\sb{t}^{\max} = \max(\hat{v}\sb{t-1}^{\max}, v\sb{t})$ <br> $x\sb{t} = x\sb{t-1} - \frac{\eta}{\sqrt{\hat{v}\sb{t}^{\max}} + \varepsilon} \odot \hat{m}\sb{t}$ | Non-decreasing second-moment denominator |
+| **AdamW** | $x\sb{t} = (1 - \eta \lambda\sb{\text{wd}}) x\sb{t-1} - \frac{\eta}{\sqrt{\hat{v}\sb{t}} + \varepsilon} \odot \hat{m}\sb{t}$ | Decoupled weight decay applied prior to adaptive step |
 
 ---
 
