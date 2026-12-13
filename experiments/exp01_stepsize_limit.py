@@ -9,7 +9,6 @@ def main():
     prob = LeastSquaresProblem(n=200, d=50, kappa=10.0, mu=1.0, seed=42)
     rng = np.random.default_rng(42)
     x0 = rng.standard_normal(50)
-
     lrs = np.linspace(0.05, 0.25, 21)
     final_losses = []
     n_steps = 80
