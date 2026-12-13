@@ -21,18 +21,18 @@ This repository provides a modular, dependency-light optimization framework buil
 
 ## Mathematical Formulation
 
-Given objective $f(x)$ with gradient $g_t = \nabla f(x_{t-1})$, step index $t \ge 1$, and learning rate $\eta$:
+Given objective $f(x)$ with gradient $g_{t} = \nabla f(x_{t-1})$, step index $t \ge 1$, and learning rate $\eta$:
 
 | Optimizer | Update Rule | Implementation Notes |
 | :--- | :--- | :--- |
-| **GD / SGD** | $x_t = x_{t-1} - \eta g_t$ | Stateless full-batch or mini-batch update |
-| **Momentum** | $v_t = \beta v_{t-1} + g_t$ <br> $x_t = x_{t-1} - \eta v_t$ | Heavy-ball velocity buffer ($\beta = 0.9$) |
-| **Nesterov (NAG)** | $v_t = \beta v_{t-1} + g_t$ <br> $x_t = x_{t-1} - \eta (g_t + \beta v_t)$ | Lookahead momentum formulation |
-| **AdaGrad** | $s_t = s_{t-1} + g_t \odot g_t$ <br> $x_t = x_{t-1} - \frac{\eta}{\sqrt{s_t} + \varepsilon} \odot g_t$ | Hadamard square `g ** 2`; $\varepsilon = 10^{-10}$ strictly outside $\sqrt{\cdot}$ |
-| **RMSProp** | $v_t = \rho v_{t-1} + (1 - \rho)(g_t \odot g_t)$ <br> $x_t = x_{t-1} - \frac{\eta}{\sqrt{v_t} + \varepsilon} \odot g_t$ | Exponential moving average ($\rho = 0.9$, $\varepsilon = 10^{-8}$) |
-| **Adam** | $m_t = \beta_1 m_{t-1} + (1 - \beta_1) g_t, \quad v_t = \beta_2 v_{t-1} + (1 - \beta_2)(g_t \odot g_t)$ <br> $\hat{m}_t = \frac{m_t}{1 - \beta_1^t}, \quad \hat{v}_t = \frac{v_t}{1 - \beta_2^t}$ <br> $x_t = x_{t-1} - \frac{\eta}{\sqrt{\hat{v}_t} + \varepsilon} \odot \hat{m}_t$ | Bias-corrected 1st & 2nd moments ($\beta_1 = 0.9, \beta_2 = 0.999$) |
-| **AMSGrad** | $\hat{v}^{\max}_t = \max(\hat{v}^{\max}_{t-1}, v_t)$ <br> $x_t = x_{t-1} - \frac{\eta}{\sqrt{\hat{v}^{\max}_t} + \varepsilon} \odot \hat{m}_t$ | Non-decreasing second-moment denominator |
-| **AdamW** | $x_t = (1 - \eta \lambda_{\text{wd}}) x_{t-1} - \frac{\eta}{\sqrt{\hat{v}_t} + \varepsilon} \odot \hat{m}_t$ | Decoupled weight decay applied prior to adaptive step |
+| **GD / SGD** | $x_{t} = x_{t-1} - \eta g_{t}$ | Stateless full-batch or mini-batch update |
+| **Momentum** | $\begin{aligned} v_{t} &= \beta v_{t-1} + g_{t} \\ x_{t} &= x_{t-1} - \eta v_{t} \end{aligned}$ | Heavy-ball velocity buffer ($\beta = 0.9$) |
+| **Nesterov (NAG)** | $\begin{aligned} v_{t} &= \beta v_{t-1} + g_{t} \\ x_{t} &= x_{t-1} - \eta (g_{t} + \beta v_{t}) \end{aligned}$ | Lookahead momentum formulation |
+| **AdaGrad** | $\begin{aligned} s_{t} &= s_{t-1} + g_{t} \odot g_{t} \\ x_{t} &= x_{t-1} - \frac{\eta}{\sqrt{s_{t}} + \varepsilon} \odot g_{t} \end{aligned}$ | Hadamard square `g ** 2`; $\varepsilon = 10^{-10}$ strictly outside $\sqrt{\cdot}$ |
+| **RMSProp** | $\begin{aligned} v_{t} &= \rho v_{t-1} + (1 - \rho)(g_{t} \odot g_{t}) \\ x_{t} &= x_{t-1} - \frac{\eta}{\sqrt{v_{t}} + \varepsilon} \odot g_{t} \end{aligned}$ | Exponential moving average ($\rho = 0.9$, $\varepsilon = 10^{-8}$) |
+| **Adam** | $\begin{aligned} m_{t} &= \beta_{1} m_{t-1} + (1 - \beta_{1}) g_{t} \\ v_{t} &= \beta_{2} v_{t-1} + (1 - \beta_{2})(g_{t} \odot g_{t}) \\ \hat{m}_{t} &= \frac{m_{t}}{1 - \beta_{1}^{t}}, \quad \hat{v}_{t} = \frac{v_{t}}{1 - \beta_{2}^{t}} \\ x_{t} &= x_{t-1} - \frac{\eta}{\sqrt{\hat{v}_{t}} + \varepsilon} \odot \hat{m}_{t} \end{aligned}$ | Bias-corrected 1st & 2nd moments ($\beta_{1} = 0.9, \beta_{2} = 0.999$) |
+| **AMSGrad** | $\begin{aligned} \hat{v}_{t}^{\max} &= \max(\hat{v}_{t-1}^{\max}, v_{t}) \\ x_{t} &= x_{t-1} - \frac{\eta}{\sqrt{\hat{v}_{t}^{\max}} + \varepsilon} \odot \hat{m}_{t} \end{aligned}$ | Non-decreasing second-moment denominator |
+| **AdamW** | $x_{t} = (1 - \eta \lambda_{\text{wd}}) x_{t-1} - \frac{\eta}{\sqrt{\hat{v}_{t}} + \varepsilon} \odot \hat{m}_{t}$ | Decoupled weight decay applied prior to adaptive step |
 
 ---
 
@@ -85,13 +85,13 @@ Gradient-based-Optimization/
 ## Problem Hierarchy & Datasets
 
 1. **Tier 1 — Analytical Quadratic (`problems/quadratic.py`)**:
-   $$f(x) = \frac{1}{2n}\|Ax - b\|_2^2, \qquad \nabla f(x) = \frac{1}{n}A^\top(Ax - b)$$
+   $$f(x) = \frac{1}{2n}\|Ax - b\|_{2}^{2}, \qquad \nabla f(x) = \frac{1}{n}A^{\top}(Ax - b)$$
    Constructed with log-spaced eigenvalues in $[\mu, L]$ to control the condition number $\kappa = L / \mu$ and verify theoretical stability thresholds ($\eta < 2/L$) and conditioning rates.
-2. **Tier 2 — $L_2$-Regularized Logistic Regression (`problems/logistic.py`)**:
-   $$f(w) = \frac{1}{n}\sum_{i=1}^n \log\left(1 + \exp(-y_i x_i^\top w)\right) + \frac{\lambda}{2}\|w\|_2^2, \qquad y_i \in \{-1, +1\}$$
+2. **Tier 2 — $L_{2}$-Regularized Logistic Regression (`problems/logistic.py`)**:
+   $$f(w) = \frac{1}{n}\sum_{i=1}^{n} \log\left(1 + \exp(-y_{i} x_{i}^{\top} w)\right) + \frac{\lambda}{2}\|w\|_{2}^{2}, \qquad y_{i} \in \{-1, +1\}$$
    - **Primary Dataset (`w8a`)**: $49,749$ samples $\times$ $300$ features (~$96.1\%$ sparsity, ~11.6 non-zeros/sample), stored as `scipy.sparse.csr_matrix` for $O(\text{nnz})$ matrix-vector products.
    - **Secondary Dataset (`a9a`)**: $32,561$ samples $\times$ $123$ features.
-   - **Theoretical Constants & Reference Optimum**: Smoothness bound $L = \frac{\lambda_{\max}(X^\top X)}{4n} + \lambda$ computed via `scipy.sparse.linalg.svds`; reference optimum $f^*$ computed via SciPy `L-BFGS-B` (`gtol=1e-12`, `ftol=1e-18`).
+   - **Theoretical Constants & Reference Optimum**: Smoothness bound $L = \frac{\lambda_{\max}(X^{\top} X)}{4n} + \lambda$ computed via `scipy.sparse.linalg.svds`; reference optimum $f^{*}$ computed via SciPy `L-BFGS-B` (`gtol=1e-12`, `ftol=1e-18`).
 3. **Tier 3 — Neural Networks (`problems/mlp.py`)**: Optional non-convex extension.
 
 ---
@@ -147,10 +147,10 @@ python experiments/exp07_adam_counterexample.py
 
 | Exp | Script & Figure | Research Question & Core Empirical Finding |
 | :--- | :--- | :--- |
-| **Exp 4** | `exp04_adagrad_decay.py`<br>`fig04_adagrad_decay.png` | **AdaGrad Decay vs. RMSProp**: On `w8a` ($n=5,000, \eta=0.05$, 400 steps), AdaGrad's cumulative squared gradient causes active-coordinate step sizes to decay as $O(1/\sqrt{t})$, slowing progress ($f(x_{400}) - f^* = 5.50 \times 10^{-3}$). RMSProp's EMA ($\rho=0.9$) stabilizes effective step sizes and reaches $3.40 \times 10^{-3}$ by step ~75. |
-| **Exp 5** | `exp05_adam_bias_correction.py`<br>`fig05_bias_correction.png` | **Adam Bias Correction**: Zero initialization biases raw moments by $\mathbb{E}[m_t] = (1 - \beta_1^t)\mathbb{E}[g]$. Removing bias correction shrinks initial step norms by ~70% and causes a visible convergence lag during the first ~40 iterations. |
+| **Exp 4** | `exp04_adagrad_decay.py`<br>`fig04_adagrad_decay.png` | **AdaGrad Decay vs. RMSProp**: On `w8a` ($n=5,000, \eta=0.05$, 400 steps), AdaGrad's cumulative squared gradient causes active-coordinate step sizes to decay as $O(1/\sqrt{t})$, slowing progress ($f(x_{400}) - f^{*} = 5.50 \times 10^{-3}$). RMSProp's EMA ($\rho=0.9$) stabilizes effective step sizes and reaches $3.40 \times 10^{-3}$ by step ~75. |
+| **Exp 5** | `exp05_adam_bias_correction.py`<br>`fig05_bias_correction.png` | **Adam Bias Correction**: Zero initialization biases raw moments by $\mathbb{E}[m_{t}] = (1 - \beta_{1}^{t})\mathbb{E}[g]$. Removing bias correction shrinks initial step norms by ~70% and causes a visible convergence lag during the first ~40 iterations. |
 | **Exp 6** | `exp06_fair_tuning.py`<br>`fig06_lr_sensitivity.png` | **Fair Tuning & LR Sensitivity**: Sweeping 13 log-spaced learning rates $\eta \in [10^{-5}, 1.0]$ across 5 seeds (`batch_size=128`, 200 steps) shows **Adam** achieves a median loss of `0.385` over a **~2-decade wide basin** ($3.2 \times 10^{-3}$ to $5.6 \times 10^{-2}$), whereas SGD (`0.404`) has a narrow basin and diverges for $\eta \ge 0.38$. |
-| **Exp 7** | `exp07_adam_counterexample.py`<br>`fig07_adam_counterexample.png` | **Adam Non-Convergence & AMSGrad**: On the Reddi et al. (2018) 1D online problem ($C=3, x^*=-1$), small $\beta_2 \le 0.2$ (including critical $\beta_2 = 0.1$) causes Adam to drift to the worst boundary ($x_T = +0.995$). **AMSGrad** preserves $\hat{v}^{\max}_t$ and converges to $x^* = -1.000$. At default $\beta_2 = 0.999$, both converge cleanly. |
+| **Exp 7** | `exp07_adam_counterexample.py`<br>`fig07_adam_counterexample.png` | **Adam Non-Convergence & AMSGrad**: On the Reddi et al. (2018) 1D online problem ($C=3, x^{*}=-1$), small $\beta_{2} \le 0.2$ (including critical $\beta_{2} = 0.1$) causes Adam to drift to the worst boundary ($x_{T} = +0.995$). **AMSGrad** preserves $\hat{v}_{t}^{\max}$ and converges to $x^{*} = -1.000$. At default $\beta_{2} = 0.999$, both converge cleanly. |
 
 ---
 
